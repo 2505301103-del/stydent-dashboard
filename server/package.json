@@ -5,7 +5,9 @@
   "main": "index.js",
   "type": "module",
   "scripts": {
+    "build": "npm install",
     "start": "node index.js",
+    "preview": "node index.js",
     "dev": "node --watch index.js"
   },
   "dependencies": {
