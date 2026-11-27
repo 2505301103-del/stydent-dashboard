@@ -1,5 +1,5 @@
-// API helper with graceful fallback to local data
-const API_BASE = import.meta.env.VITE_API_BASE_URL || '';
+// API helper with automatic connection to Render backend and local fallback
+const API_BASE = import.meta.env.VITE_API_BASE_URL || 'https://stydent-dashboard.onrender.com';
 
 export async function fetchFromAPI(endpoint, options = {}) {
   if (!API_BASE) return null;
