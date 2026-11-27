@@ -1,8 +1,21 @@
 import express from 'express';
 import cors from 'cors';
+import path from 'path';
+import fs from 'fs';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 const app = express();
-const PORT = process.env.PORT || 10000;
+
+// Parse port from environment or command line argument (--port XXXX)
+let portArg = null;
+const portIdx = process.argv.indexOf('--port');
+if (portIdx !== -1 && process.argv[portIdx + 1]) {
+  portArg = parseInt(process.argv[portIdx + 1], 10);
+}
+const PORT = portArg || process.env.PORT || 10000;
 
 // Enable CORS for Vercel frontend and local development
 app.use(cors({
@@ -222,11 +235,11 @@ let resources = [
 
 // --- ROUTES ---
 
-// Health Check (Important for Render)
-app.get('/', (req, res) => {
+// Health & API Overview
+app.get('/api', (req, res) => {
   res.json({
     status: "online",
-    service: "CampusConnect Backend API",
+    service: "CampusConnect API",
     version: "1.0.0",
     timestamp: new Date().toISOString()
   });
@@ -329,7 +342,27 @@ app.get('/api/announcements', (req, res) => {
   res.json(announcements);
 });
 
+// Serve frontend static files from ../dist if present
+const distPath = path.join(__dirname, '../dist');
+if (fs.existsSync(distPath)) {
+  app.use(express.static(distPath));
+  app.get('*', (req, res, next) => {
+    if (req.path.startsWith('/api')) return next();
+    res.sendFile(path.join(distPath, 'index.html'));
+  });
+} else {
+  // If dist does not exist (standalone API mode), root endpoint
+  app.get('/', (req, res) => {
+    res.json({
+      status: "online",
+      service: "CampusConnect Backend API",
+      version: "1.0.0",
+      timestamp: new Date().toISOString()
+    });
+  });
+}
+
 // Start listening
 app.listen(PORT, '0.0.0.0', () => {
-  console.log(`🚀 CampusConnect Backend Server running on http://0.0.0.0:${PORT}`);
+  console.log(`🚀 CampusConnect Server running on http://0.0.0.0:${PORT}`);
 });
