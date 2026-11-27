@@ -20,6 +20,7 @@ import {
   initialClubs,
   initialDiscussionPosts
 } from './data/mockData';
+import { fetchFromAPI } from './api';
 
 export default function App() {
   // Theme state
@@ -86,6 +87,27 @@ export default function App() {
       localStorage.setItem('cc_dark_mode', 'false');
     }
   }, [darkMode]);
+
+  // Optionally fetch initial data from backend if connected
+  useEffect(() => {
+    async function syncBackendData() {
+      const remoteProfile = await fetchFromAPI('/api/profile');
+      if (remoteProfile) setStudentProfile(remoteProfile);
+
+      const remoteAssignments = await fetchFromAPI('/api/assignments');
+      if (remoteAssignments) setAssignments(remoteAssignments);
+
+      const remoteAttendance = await fetchFromAPI('/api/attendance');
+      if (remoteAttendance) setAttendance(remoteAttendance);
+
+      const remoteEvents = await fetchFromAPI('/api/events');
+      if (remoteEvents) setEvents(remoteEvents);
+
+      const remoteAnnouncements = await fetchFromAPI('/api/announcements');
+      if (remoteAnnouncements) setAnnouncements(remoteAnnouncements);
+    }
+    syncBackendData();
+  }, []);
 
   // Persist assignments
   useEffect(() => {
